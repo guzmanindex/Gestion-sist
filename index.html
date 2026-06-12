@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Salones</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body class="fondo-aplicacion">
+
+<main id="vista-principal" class="container-fluid py-4">
+    <header class="text-center text-white mb-5">
+        <h1 class="titulo-principal display-4">Sistema de Gestión de Salones</h1>
+        <p class="subtitulo">Organiza la distribución escolar arrastrando los cursos a las aulas</p>
+    </header>
+
+    <div class="row g-4 px-lg-5 justify-content-center">
+        <div class="col-12 col-xl-6">
+            <div class="tarjeta-contenedor p-4 shadow-lg">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="titulo-seccion m-0">Salones Disponibles</h2>
+                    <span class="contador-datos" id="total-salones">0</span>
+                </div>
+                <div id="lista-salones" class="scroll-personalizado-contenedor">
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <div class="tarjeta-contenedor p-4 shadow-lg h-100">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="titulo-seccion m-0">Cursos por Asignar</h2>
+                    <span class="contador-datos" id="total-cursos">0</span>
+                </div>
+
+                <div class="grilla-filtros-dos mb-3" id="filtros-turno">
+                    <button class="btn btn-filtro activo" data-turno="Matutino"><span class="material-symbols-outlined me-2">sunrise</span>Matutino</button>
+                    <button class="btn btn-filtro" data-turno="Vespertino"><span class="material-symbols-outlined me-2">light_mode</span>Vespertino</button>
+                    <button class="btn btn-filtro" data-turno="Intermedio"><span class="material-symbols-outlined me-2">sunset</span>Intermedio</button>
+                    <button class="btn btn-filtro" data-turno="Nocturno"><span class="material-symbols-outlined me-2">dark_mode</span>Nocturno</button>
+                </div>
+
+                <div class="grilla-filtros-tres mb-4" id="filtros-grado">
+                    <button class="btn btn-filtro activo" data-grado="1°">1° Año</button>
+                    <button class="btn btn-filtro" data-grado="2°">2° Año</button>
+                    <button class="btn btn-filtro" data-grado="3°">3° Año</button>
+                </div>
+
+                <div id="lista-cursos" class="row g-3">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="btn-seguridad" class="control-flotante-admin" title="Panel de control">
+        <span class="material-symbols-outlined">security</span>
+    </button>
+</main>
+
+<section id="vista-administrador" class="container py-5 d-none">
+    <div class="tarjeta-contenedor p-4 shadow-lg mb-4">
+        <div class="d-flex justify-content-between align-items-center complex-header flex-wrap gap-3">
+            <div>
+                <h1 class="titulo-principal m-0">Panel Administrativo</h1>
+                <p class="text-muted small m-0">Configuración global del catálogo educativo y archivos SQLite</p>
+            </div>
+
+            <div class="d-flex gap-2 Actions-archivo-db">
+                <button id="btn-exportar-db" class="btn btn-accion-oscura btn-sm">
+                    <span class="material-symbols-outlined me-1">download</span> Exportar DB (.db)
+                </button>
+                <label class="btn btn-accion-oscura btn-sm m-0 cursor-pointer">
+                    <span class="material-symbols-outlined me-1">upload</span> Importar DB (.db)
+                    <input type="file" id="input-importar-db" accept=".db,.sqlite" class="d-none">
+                </label>
+                <button id="btn-cerrar-admin" class="btn btn-accion-oscura btn-sm">
+                    <span class="material-symbols-outlined me-1">logout</span> Salir
+                </button>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills mt-4 gap-2 evaluation-tabs" id="pestanas-admin" role="tablist">
+            <li class="nav-item">
+                <button class="btn btn-filtro activo" id="tab-getion-cursos" data-bs-toggle="tab" data-bs-target="#contenido-cursos" type="button">Cursos</button>
+            </li>
+            <li class="nav-item">
+                <button class="btn btn-filtro" id="tab-gestion-salones" data-bs-toggle="tab" data-bs-target="#contenido-salones" type="button">Salones</button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active tarjeta-contenedor p-4 shadow-lg" id="contenido-cursos">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="font-playfair m-0">Listado de Cursos</h3>
+                <button class="btn btn-accion-oscura" onclick="abrirModalCurso()"><span class="material-symbols-outlined me-2">add</span>Nuevo Curso</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table tabla-personalizada">
+                    <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Turno</th>
+                        <th>Grado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tabla-admin-cursos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade tarjeta-contenedor p-4 shadow-lg" id="contenido-salones">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="font-playfair m-0">Listado de Salones</h3>
+                <button class="btn btn-accion-oscura" onclick="abrirModalSalon()"><span class="material-symbols-outlined me-2">add</span>Nuevo Salón</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table tabla-personalizada">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de Aula</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tabla-admin-salones"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="modal-autenticacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content tarjeta-modal border-0 shadow-lg">
+            <div class="modal-body p-4">
+                <h5 class="font-playfair mb-3">Acceso Administrativo</h5>
+                <div class="mb-2">
+                    <label class="small mb-1">Usuario</label>
+                    <input type="text" id="usuario-seguridad" class="form-control box-input" placeholder="Ej: admin">
+                </div>
+                <div class="mb-3">
+                    <label class="small mb-1">Contraseña</label>
+                    <input type="password" id="clave-seguridad" class="form-control box-input" placeholder="••••">
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-secondary w-100" data-bs-dismiss="modal">Cancelar</button>
+                    <button id="btn-confirmar-ingreso" class="btn btn-accion-oscura w-100">Ingresar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-curso-formulario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tarjeta-modal border-0 shadow-lg">
+            <div class="modal-body p-4">
+                <h5 class="font-playfair mb-3" id="titulo-modal-curso">Gestionar Curso</h5>
+                <form id="formulario-curso">
+                    <input type="hidden" id="curso-id">
+                    <div class="mb-3">
+                        <label class="form-label small">Nombre del Curso</label>
+                        <input type="text" id="curso-nombre" class="form-control box-input" required placeholder="Ej: 1° Matutino A">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Turno</label>
+                        <select id="curso-turno" class="form-select box-input" required>
+                            <option value="Matutino">Matutino</option>
+                            <option value="Vespertino">Vespertino</option>
+                            <option value="Intermedio">Intermedio</option>
+                            <option value="Nocturno">Nocturno</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Grado</label>
+                        <select id="curso-grado" class="form-select box-input" required>
+                            <option value="1°">1° Año</option>
+                            <option value="2°">2° Año</option>
+                            <option value="3°">3° Año</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-accion-oscura">Guardar Datos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-salon-formulario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tarjeta-modal border-0 shadow-lg">
+            <div class="modal-body p-4">
+                <h5 class="font-playfair mb-3" id="titulo-modal-salon">Gestionar Salón</h5>
+                <form id="formulario-salon">
+                    <input type="hidden" id="salon-id">
+                    <div class="mb-3">
+                        <label class="form-label small">Nombre del Salón</label>
+                        <input type="text" id="salon-nombre" class="form-control box-input" required placeholder="Ej: Laboratorio C">
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-accion-oscura">Guardar Datos</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
